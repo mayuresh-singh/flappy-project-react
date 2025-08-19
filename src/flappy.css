@@ -1,0 +1,47 @@
+.game {
+  text-align: center;
+}
+
+.screen {
+  position: relative;
+  width: 400px;
+  height: 500px;
+  margin: 0 auto;
+  border: 2px solid black;
+  background: #70c5ce;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bird {
+  position: absolute;
+  left: 50px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: yellow;
+}
+
+.pipe {
+  position: absolute;
+  width: 60px;
+  background: green;
+}
+
+.pipe.top {
+  top: 0;
+}
+
+.pipe.bottom {
+
+}
+
+.score {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 30px;
+  color: white;
+  font-weight: bold;
+}
