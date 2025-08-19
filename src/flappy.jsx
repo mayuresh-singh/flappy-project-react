@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import "./flappy.css";
 
 const WIDTH = 400;
 const HEIGHT = 500;
@@ -28,6 +29,7 @@ export default function FlappyBird() {
     if (running) setVelocity(JUMP);
   };
 
+  // main loop
   useEffect(() => {
     if (!running) return;
     const game = setInterval(() => {
@@ -35,15 +37,16 @@ export default function FlappyBird() {
       setVelocity((v) => v + GRAVITY);
 
       setPipes((ps) => {
-        const newPipes = ps
-          .map((p) => ({ ...p, x: p.x - 3 }))
+        const newPipes = ps.map((p) => ({ ...p, x: p.x - 3 }))
           .filter((p) => p.x + PIPE_WIDTH > 0);
 
+        // extra divs
         if (newPipes.length === 0 || newPipes[newPipes.length - 1].x < WIDTH - 200) {
           const top = Math.random() * (HEIGHT - PIPE_GAP - 100) + 50;
-          newPipes.push({ x: WIDTH, top });
+          newPipes.push({ x: WIDTH, top, passed: false });
         }
 
+        // top number------
         newPipes.forEach((p) => {
           if (!p.passed && p.x + PIPE_WIDTH < BIRD_X) {
             p.passed = true;
@@ -58,6 +61,7 @@ export default function FlappyBird() {
     return () => clearInterval(game);
   }, [running, velocity]);
 
+  // if touched
   useEffect(() => {
     const hitGround = birdY > HEIGHT - BIRD_SIZE;
     const hitTop = birdY < 0;
@@ -70,87 +74,31 @@ export default function FlappyBird() {
     if (hitGround || hitTop || hitPipe) setRunning(false);
   }, [birdY, pipes]);
 
+  // controls
   useEffect(() => {
     const key = (e) => {
-      if (e.code === "Space") {
-        running ? jump() : start();
-      }
+      if (e.code === "Space") (running ? jump() : start());
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
 
   return (
-    <div style={{ textAlign: "center" }}>
+    <div className="game">
       <h1>Flappy Bird</h1>
-      <div
-        onClick={() => (running ? jump() : start())}
-        style={{
-          position: "relative",
-          width: WIDTH,
-          height: HEIGHT,
-          margin: "0 auto",
-          border: "2px solid black",
-          background: "#70c5ce",
-          overflow: "hidden",
-          cursor: "pointer",
-        }}
-      >
-        {/* Bird */}
-        <div
-          style={{
-            position: "absolute",
-            left: BIRD_X,
-            top: birdY,
-            width: BIRD_SIZE,
-            height: BIRD_SIZE,
-            borderRadius: "50%",
-            background: "yellow",
-          }}
-        />
-
-        {/* Pipes */}
+      <div className="screen" onClick={() => (running ? jump() : start())}>
+        <div className="bird" style={{ top: birdY }} />
         {pipes.map((p, i) => (
           <div key={i}>
+            <div className="pipe top" style={{ left: p.x, height: p.top }} />
             <div
-              style={{
-                position: "absolute",
-                left: p.x,
-                top: 0,
-                width: PIPE_WIDTH,
-                height: p.top,
-                background: "green",
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                left: p.x,
-                top: p.top + PIPE_GAP,
-                width: PIPE_WIDTH,
-                height: HEIGHT - (p.top + PIPE_GAP),
-                background: "green",
-              }}
+              className="pipe bottom"
+              style={{ left: p.x, top: p.top + PIPE_GAP, height: HEIGHT - (p.top + PIPE_GAP) }}
             />
           </div>
         ))}
-
-        {/* Score */}
-        <div
-          style={{
-            position: "absolute",
-            top: 20,
-            left: "50%",
-            transform: "translateX(-50%)",
-            fontSize: 30,
-            color: "white",
-          }}
-        >
-          {score}
-        </div>
+        <div className="score">{score}</div>
       </div>
     </div>
   );
 }
-
-FlappyBird.displayName = "FlappyBird";
